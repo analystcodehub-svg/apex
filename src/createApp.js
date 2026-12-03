@@ -99,13 +99,19 @@ function escapeHtml(value) {
  * Computes external request origin behind localhost or Netlify reverse proxies.
  */
 function getRequestOrigin(req) {
-  const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http')
+  const rawProto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http')
     .split(',')[0]
     .trim();
-  const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost:3000')
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '')
     .split(',')[0]
     .trim();
-  return `${proto}://${host}`;
+  if (!host && process.env.URL) {
+    return process.env.URL.replace(/\/+$/, '');
+  }
+  const resolvedHost = host || 'localhost:3000';
+  const isLocalHost = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(resolvedHost);
+  const proto = IS_SERVERLESS || !isLocalHost ? 'https' : rawProto;
+  return `${proto}://${resolvedHost}`;
 }
 
 /**
@@ -164,10 +170,19 @@ function renderPayuCallbackPage(payload) {
   const safeJson = JSON.stringify(payload).replace(/</g, '\\u003c');
   const title = payload.ok ? 'Payment Confirmed!' : 'Payment Not Completed';
   const subtitle = payload.ok
-    ? `Order ${escapeHtml(payload.txnid)} verified. Issuing your seat pass now...`
+    ? `Order ${escapeHtml(payload.txnid)} verified. Your seat pass is ready.`
     : escapeHtml(payload.error || 'Payment was cancelled or declined.');
   const badge = payload.ok ? '✓' : '!';
   const badgeColor = payload.ok ? '#16a34a' : '#dc2626';
+  const orderDetails =
+    payload.ok && payload.order
+      ? `<div class="details">
+          <div><span>Order ID</span><strong>${escapeHtml(payload.order.orderId)}</strong></div>
+          <div><span>Student</span><strong>${escapeHtml(payload.order.studentName)}</strong></div>
+          <div><span>Class</span><strong>Class ${escapeHtml(payload.order.classGrade)}</strong></div>
+          <div><span>Schedule</span><strong>${escapeHtml(payload.order.schedule)}</strong></div>
+        </div>`
+      : '';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -180,7 +195,10 @@ function renderPayuCallbackPage(payload) {
     .card { max-width: 420px; width: 100%; background: #fff; border: 1px solid #ddd6fe; border-radius: 16px; padding: 28px 24px; text-align: center; box-shadow: 0 12px 30px rgba(67,56,202,0.12); }
     .badge { width: 52px; height: 52px; border-radius: 999px; background: ${badgeColor}; color: #fff; font-size: 26px; font-weight: 800; display: inline-grid; place-items: center; margin-bottom: 14px; }
     h1 { margin: 0 0 8px; font-size: 20px; }
-    p { margin: 0 0 18px; color: #475569; font-size: 14px; line-height: 1.5; }
+    p { margin: 0 0 16px; color: #475569; font-size: 14px; line-height: 1.5; }
+    .details { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; text-align: left; font-size: 13px; display: grid; gap: 6px; }
+    .details div { display: flex; justify-content: space-between; gap: 10px; }
+    .details span { color: #64748b; }
     a.btn { display: inline-block; background: linear-gradient(135deg, #4338ca, #7c3aed); color: #fff; text-decoration: none; font-weight: 700; padding: 10px 20px; border-radius: 999px; font-size: 14px; }
   </style>
 </head>
@@ -189,6 +207,7 @@ function renderPayuCallbackPage(payload) {
     <div class="badge">${badge}</div>
     <h1>${title}</h1>
     <p>${subtitle}</p>
+    ${orderDetails}
     <a href="/" class="btn" id="return-btn">Return to Apex Study Academy</a>
   </div>
   <script>
@@ -203,6 +222,13 @@ function renderPayuCallbackPage(payload) {
       try {
         if (window.opener && !window.opener.closed) {
           window.opener.postMessage(msg, window.location.origin);
+        }
+      } catch (e) {}
+      try {
+        if ('BroadcastChannel' in window) {
+          var ch = new BroadcastChannel('apex_payu');
+          ch.postMessage(msg);
+          ch.close();
         }
       } catch (e) {}
     })();

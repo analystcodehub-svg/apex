@@ -615,9 +615,7 @@
     form.remove();
   }
 
-  function handlePayuWindowMessage(event) {
-    if (event.origin !== window.location.origin) return;
-    const msg = event.data;
+  function applyPayuCallbackResult(msg) {
     if (!msg || msg.type !== 'APEX_PAYU_CALLBACK') return;
 
     if (msg.ok && msg.order) {
@@ -627,6 +625,11 @@
       els.payuVerifyError.textContent =
         msg.error || 'Payment was cancelled or declined. Retry above or click Verify.';
     }
+  }
+
+  function handlePayuWindowMessage(event) {
+    if (event.origin !== window.location.origin) return;
+    applyPayuCallbackResult(event.data);
   }
 
   async function handleStartPayuPayment() {
@@ -736,6 +739,10 @@
 
   function bindEvents() {
     window.addEventListener('message', handlePayuWindowMessage);
+    if ('BroadcastChannel' in window) {
+      const payuChannel = new BroadcastChannel('apex_payu');
+      payuChannel.addEventListener('message', (event) => applyPayuCallbackResult(event.data));
+    }
     els.enrollBtn.addEventListener('click', triggerEnrollAttempt);
     els.headerEnrollBtn.addEventListener('click', triggerEnrollAttempt);
     els.mobileEnrollBtn.addEventListener('click', triggerEnrollAttempt);
