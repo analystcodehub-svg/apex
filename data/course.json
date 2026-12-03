@@ -104,6 +104,94 @@
       "experience": "8+ Years of Teaching",
       "bio": "Science & Olympiad Specialist • 99% Student Rating",
       "photo": "/images/teacher-female-2.jpg"
+    },
+    {
+      "name": "Prof. Rajesh Sir",
+      "badge": "IIT MADRAS",
+      "role": "Academic Mentor",
+      "experience": "18+ Years of Teaching",
+      "bio": "Former Olympiad Jury Mentor • 12,000+ Top Scorers Guided",
+      "photo": "/images/cutout-t7.png"
+    },
+    {
+      "name": "Priya Ma'am",
+      "badge": "IIT ROORKEE",
+      "role": "Senior Maths Faculty",
+      "experience": "7+ Years of Teaching",
+      "bio": "Vedic Math & IMO Strategist • 99% Parent Satisfaction",
+      "photo": "/images/cutout-t8.png"
+    },
+    {
+      "name": "Kavya Ma'am",
+      "badge": "NIT TRICHY",
+      "role": "Lead Science Mentor",
+      "experience": "9+ Years of Teaching",
+      "bio": "Visual Physics & NSO Topper Coach • 3 Lakh+ Students Taught",
+      "photo": "/images/cutout-t9.png"
+    },
+    {
+      "name": "Deepak Sir",
+      "badge": "IIT KANPUR",
+      "role": "Principal Faculty",
+      "experience": "14+ Years of Teaching",
+      "bio": "Problem-Solving Specialist • 4,500+ Scholarship Winners",
+      "photo": "/images/cutout-t10.png"
+    },
+    {
+      "name": "Arjun Sir",
+      "badge": "IIT GUWAHATI",
+      "role": "Maths & Logic Faculty",
+      "experience": "6+ Years of Teaching",
+      "bio": "Mental Math Speed Coach • Loved by Class 1–8 Learners",
+      "photo": "/images/cutout-t11.png"
+    },
+    {
+      "name": "Meera Ma'am",
+      "badge": "IIT KHARAGPUR",
+      "role": "Head of Curriculum",
+      "experience": "16+ Years of Teaching",
+      "bio": "NCERT & Foundation Architect • 6 Lakh+ Students Mentored",
+      "photo": "/images/cutout-t12.png"
+    },
+    {
+      "name": "Nisha Ma'am",
+      "badge": "NIT WARANGAL",
+      "role": "Senior Faculty",
+      "experience": "8+ Years of Teaching",
+      "bio": "Interactive Concept Builder • 98.7% Live Poll Engagement",
+      "photo": "/images/cutout-t13.png"
+    },
+    {
+      "name": "Siddharth Sir",
+      "badge": "IIT BHU",
+      "role": "Olympiad Strategist",
+      "experience": "11+ Years of Teaching",
+      "bio": "Logical Reasoning & NTSE Mentor • 3,200+ State Rankers",
+      "photo": "/images/cutout-t14.png"
+    },
+    {
+      "name": "Divya Ma'am",
+      "badge": "NIT SURATHKAL",
+      "role": "Foundation Faculty",
+      "experience": "9+ Years of Teaching",
+      "bio": "Chemistry & Everyday Science Expert • 2.5 Lakh+ Learners",
+      "photo": "/images/cutout-t15.png"
+    },
+    {
+      "name": "Karan Sir",
+      "badge": "IIT INDORE",
+      "role": "Senior Maths Faculty",
+      "experience": "7+ Years of Teaching",
+      "bio": "Geometry & Number Tricks Master • 99.1% Student Rating",
+      "photo": "/images/cutout-t16.png"
+    },
+    {
+      "name": "Shreya Ma'am",
+      "badge": "IIT HYDERABAD",
+      "role": "Senior Science Faculty",
+      "experience": "10+ Years of Teaching",
+      "bio": "Olympiad & Board Topper Mentor • 4 Lakh+ Students Taught",
+      "photo": "/images/cutout-t17.png"
     }
   ],
   "toppers": [

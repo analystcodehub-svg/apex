@@ -249,6 +249,9 @@
         img.src = t.photo;
         img.alt = `${t.name} - ${t.role}`;
         img.className = 'faculty-photo';
+        if (t.photo && t.photo.endsWith('.png')) {
+          img.classList.add('faculty-photo--cutout');
+        }
         photoWrap.appendChild(img);
 
         const name = document.createElement('h3');

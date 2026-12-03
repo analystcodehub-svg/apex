@@ -1446,7 +1446,7 @@ ul {
   aspect-ratio: 3 / 4;
   border-radius: 12px;
   overflow: hidden;
-  background: #e5e7eb;
+  background: radial-gradient(circle at 50% 34%, #767a80 0%, #565a60 100%);
   margin-top: 8px;
 }
 
@@ -1455,6 +1455,11 @@ ul {
   height: 100%;
   object-fit: cover;
   object-position: center top;
+}
+
+.faculty-photo--cutout {
+  height: 113%;
+  transform: translateY(-1.5%);
 }
 
 .faculty-name {
