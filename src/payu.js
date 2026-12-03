@@ -73,6 +73,7 @@ async function createHostedPaymentSession({
   phone,
   surl,
   furl,
+  enforcePaymethod = 'upi',
   udf1 = '',
   udf2 = '',
   udf3 = '',
@@ -137,6 +138,7 @@ async function createHostedPaymentSession({
     udf4: u4,
     udf5: u5,
     hash,
+    ...(enforcePaymethod ? { enforce_paymethod: String(enforcePaymethod) } : {}),
   };
 
   const res = await fetch(cfg.checkoutUrl, {

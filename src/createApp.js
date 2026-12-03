@@ -401,6 +401,7 @@ function createApp({ serveStatic = true } = {}) {
     const token = String(req.body.token || '');
     const classGrade = Number(req.body.classGrade);
     const studentName = String(req.body.studentName || '').trim().slice(0, 60);
+    const paymentMode = req.body.paymentMode === 'all' ? 'all' : 'upi';
 
     const tokenPayload = verifySignedPayload(token);
     if (!tokenPayload || !tokenPayload.verified || tokenPayload.phone !== phone) {
@@ -429,6 +430,7 @@ function createApp({ serveStatic = true } = {}) {
           phone,
           surl: callbackUrl,
           furl: callbackUrl,
+          enforcePaymethod: paymentMode === 'upi' ? 'upi' : '',
           udf1: String(classGrade),
           udf2: schedule,
         });
@@ -440,6 +442,7 @@ function createApp({ serveStatic = true } = {}) {
         return res.json({
           ok: true,
           mode: result.mode,
+          paymentMode,
           paymentUrl: result.paymentUrl,
           checkoutUrl: result.checkoutUrl,
           params: result.params,

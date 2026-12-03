@@ -2598,3 +2598,66 @@ ul {
   font-size: 13px;
   font-weight: 700;
 }
+
+.pay-method-picker {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pay-method-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pay-method-opt.active {
+  border-color: var(--indigo);
+  background: var(--indigo-soft);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.12);
+}
+
+.pay-method-main {
+  display: grid;
+  gap: 2px;
+}
+
+.pay-method-main strong {
+  font-size: 13.5px;
+  color: var(--text-dark);
+}
+
+.pay-method-main small {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.pay-method-badge {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--indigo), var(--violet));
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.payu-switch-btn {
+  border: none;
+  background: transparent;
+  color: var(--indigo);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px 0;
+}

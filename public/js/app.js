@@ -19,6 +19,7 @@
     otpCooldownTimer: null,
     bubbleIdx: 0,
     payuInvoiceNumber: null,
+    payMode: 'upi',
   };
 
   const els = {
@@ -75,10 +76,13 @@
     confirmHighlights: document.getElementById('confirm-highlights'),
     confirmPrice: document.getElementById('confirm-price'),
     completeEnrollBtn: document.getElementById('complete-enroll-btn'),
+    payMethodOpts: document.querySelectorAll('.pay-method-opt'),
     payuConfigNote: document.getElementById('payu-config-note'),
     demoEnrollBtn: document.getElementById('demo-enroll-btn'),
     payuIframe: document.getElementById('payu-iframe'),
+    payuSubTxt: document.getElementById('payu-sub-txt'),
     payuExternalLink: document.getElementById('payu-external-link'),
+    payuSwitchModeBtn: document.getElementById('payu-switch-mode-btn'),
     payuVerifyBtn: document.getElementById('payu-verify-btn'),
     payuVerifyError: document.getElementById('payu-verify-error'),
 
@@ -555,13 +559,41 @@
     }
   }
 
+  function syncPayModeUI() {
+    const price = state.course ? state.course.price : 29;
+    const isUpi = state.payMode !== 'all';
+    if (els.payMethodOpts && els.payMethodOpts.length) {
+      els.payMethodOpts.forEach((opt) => {
+        const active = opt.dataset.payMode === (isUpi ? 'upi' : 'all');
+        opt.classList.toggle('active', active);
+        opt.setAttribute('aria-checked', active ? 'true' : 'false');
+      });
+    }
+    if (els.completeEnrollBtn) {
+      els.completeEnrollBtn.textContent = isUpi
+        ? `Pay ₹${price} via UPI`
+        : `Pay ₹${price} with Cards / NetBanking`;
+    }
+    if (els.payuSubTxt) {
+      els.payuSubTxt.textContent = isUpi
+        ? 'Pay instantly via UPI (GPay, PhonePe, Paytm or QR)'
+        : 'Pay securely with Debit/Credit Card, NetBanking or UPI';
+    }
+    if (els.payuSwitchModeBtn) {
+      els.payuSwitchModeBtn.textContent = isUpi
+        ? 'Use Card / NetBanking Instead'
+        : 'Switch Back to UPI First';
+    }
+  }
+
   function showConfirmStep() {
     const { course, selectedClass, phone } = state;
+    state.payMode = 'upi';
     els.confirmCourseTitle.textContent = course.title;
     els.confirmClassSchedule.textContent = `Class ${selectedClass} • ${course.schedule}`;
     els.confirmPhone.textContent = `+91 ${phone}`;
     els.confirmPrice.textContent = `₹${course.price}`;
-    els.completeEnrollBtn.textContent = `Pay ₹${course.price} with PayU`;
+    syncPayModeUI();
     if (els.payuConfigNote) els.payuConfigNote.classList.add('hidden');
     if (els.demoEnrollBtn) els.demoEnrollBtn.classList.add('hidden');
 
@@ -632,8 +664,12 @@
     applyPayuCallbackResult(event.data);
   }
 
-  async function handleStartPayuPayment() {
+  async function handleStartPayuPayment(overrideMode) {
+    const activeMode = typeof overrideMode === 'string' && overrideMode === 'all' ? 'all' : state.payMode;
+    state.payMode = activeMode === 'all' ? 'all' : 'upi';
+    syncPayModeUI();
     els.completeEnrollBtn.disabled = true;
+    if (els.payuSwitchModeBtn) els.payuSwitchModeBtn.disabled = true;
     if (els.payuConfigNote) els.payuConfigNote.classList.add('hidden');
 
     try {
@@ -645,6 +681,7 @@
           token: state.verifiedToken,
           classGrade: state.selectedClass,
           studentName: state.studentName,
+          paymentMode: state.payMode,
         }),
       });
       const data = await res.json();
@@ -674,6 +711,7 @@
       showToast('Network error connecting to PayU.');
     } finally {
       els.completeEnrollBtn.disabled = false;
+      if (els.payuSwitchModeBtn) els.payuSwitchModeBtn.disabled = false;
     }
   }
 
@@ -761,6 +799,20 @@
 
     els.resendOtpBtn.addEventListener('click', handleSendOtp);
     els.completeEnrollBtn.addEventListener('click', handleStartPayuPayment);
+    if (els.payMethodOpts && els.payMethodOpts.length) {
+      els.payMethodOpts.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          state.payMode = opt.dataset.payMode === 'all' ? 'all' : 'upi';
+          syncPayModeUI();
+        });
+      });
+    }
+    if (els.payuSwitchModeBtn) {
+      els.payuSwitchModeBtn.addEventListener('click', () => {
+        const nextMode = state.payMode === 'upi' ? 'all' : 'upi';
+        handleStartPayuPayment(nextMode);
+      });
+    }
     if (els.demoEnrollBtn) els.demoEnrollBtn.addEventListener('click', handleCompleteEnroll);
     if (els.payuVerifyBtn) els.payuVerifyBtn.addEventListener('click', handleVerifyPayuPayment);
     if (els.popupChangeClassBtn) {
